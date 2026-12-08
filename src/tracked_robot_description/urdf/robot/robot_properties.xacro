@@ -7,7 +7,7 @@
   <!-- ===== Chassis (open sheet-metal box with 2 motors inside) ===== -->
   <xacro:property name="chassis_length"   value="0.52"/>    <!-- [T] 52 cm -->
   <xacro:property name="chassis_width"    value="0.265"/>   <!-- [T] 26.5 cm -->
-  <xacro:property name="chassis_height"   value="0.23"/>    <!-- [S] internal_chassis.step is 255 mm tall incl. flanges; photos show walls above the track top -->
+  <xacro:property name="chassis_height"   value="0.19"/>    <!-- [S] internal_chassis.step is 255 mm tall incl. flanges; photos show walls above the track top -->
   <xacro:property name="ground_clearance" value="0.125"/>   <!-- [T] belly to ground 12.5 cm -->
   <xacro:property name="chassis_mass"     value="13.0"/>    <!-- [E] total robot ~25 kg (given) -->
   <xacro:property name="chassis_com_z"    value="-0.06"/>   <!-- [E] motors/battery sit low -->
@@ -40,7 +40,7 @@
   <xacro:property name="belt_mass"      value="2.5"/>        <!-- rubber track + side plate per side -->
 
   <!-- ===== Drive ===== -->
-  <xacro:property name="motor_stall_torque" value="10.0"/>   <!-- [given] N*m per side, at the sprocket (ASSUMED) -->
+  <xacro:property name="motor_stall_torque" value="150.0"/>   <!-- [given] N*m per side, at the sprocket (ASSUMED) -->
   <!-- Track pull = T / sprocket_radius. Share it over the 2 ground-contact rollers: -->
   <xacro:property name="roller_effort"  value="${motor_stall_torque * roller_radius / (2.0 * sprocket_radius)}"/>
 
