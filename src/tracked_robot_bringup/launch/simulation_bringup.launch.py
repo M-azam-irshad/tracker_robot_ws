@@ -7,7 +7,7 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, TimerAction
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import LaunchConfiguration
+from launch.substitutions import AndSubstitution, LaunchConfiguration, NotSubstitution
 from launch_ros.actions import Node
 
 
@@ -29,8 +29,13 @@ def generate_launch_description():
             PythonLaunchDescriptionSource(os.path.join(pkg_share, 'launch', name)),
             launch_arguments=(args or {}).items())
 
-    gazebo = include(gz, 'gazebo.launch.py', {'world': world, 'headless': headless})
-    spawn = include(gz, 'spawn_robot.launch.py', {'x': x, 'y': y, 'z': z, 'yaw': yaw})
+    chase_camera = AndSubstitution(LaunchConfiguration('chase_camera'), NotSubstitution(headless))
+    # In chase view, open the GUI after the model has been created so its
+    # first scene snapshot already contains the rover.
+    gazebo = include(gz, 'gazebo.launch.py', {
+        'world': world, 'headless': headless, 'defer_gui': chase_camera})
+    spawn = include(gz, 'spawn_robot.launch.py', {
+        'x': x, 'y': y, 'z': z, 'yaw': yaw, 'start_chase_gui': chase_camera})
     controllers = include(control, 'control.launch.py', {'use_sim_time': 'true'})
 
     gas = Node(
@@ -56,6 +61,8 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('world', default_value=str(cfg['world'])),
         DeclareLaunchArgument('headless', default_value=str(cfg['headless']).lower()),
+        DeclareLaunchArgument('chase_camera', default_value='true',
+                              description='Follow the rover in the Gazebo viewport'),
         DeclareLaunchArgument('rviz', default_value=str(cfg['rviz']).lower()),
         DeclareLaunchArgument('x', default_value=str(sp['x'])),
         DeclareLaunchArgument('y', default_value=str(sp['y'])),

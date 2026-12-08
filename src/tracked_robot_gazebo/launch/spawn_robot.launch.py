@@ -4,7 +4,10 @@ import os
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, RegisterEventHandler
+from launch.conditions import IfCondition
+from launch.event_handlers import OnProcessExit
+from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import Command, LaunchConfiguration
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
@@ -24,6 +27,16 @@ def generate_launch_description():
         parameters=[{'robot_description': robot_description, 'use_sim_time': True}],
         output='screen')
 
+    def open_chase_gui(event, context):
+        if event.returncode:
+            return []
+        gui_launch = os.path.join(get_package_share_directory('ros_gz_sim'), 'launch', 'gz_sim.launch.py')
+        return [
+            IncludeLaunchDescription(PythonLaunchDescriptionSource(gui_launch),
+                                     launch_arguments={'gz_args': '-g -v 2', 'on_exit_shutdown': 'true'}.items()),
+            Node(package='tracked_robot_gazebo', executable='chase_camera.py', output='screen'),
+        ]
+
     spawn = Node(
         package='ros_gz_sim', executable='create', output='screen',
         arguments=['-topic', 'robot_description', '-name', 'tracked_robot',
@@ -39,5 +52,9 @@ def generate_launch_description():
         DeclareLaunchArgument('y', default_value='0.0'),
         DeclareLaunchArgument('z', default_value='0.05'),
         DeclareLaunchArgument('yaw', default_value='0.0'),
+        DeclareLaunchArgument('start_chase_gui', default_value='false'),
+        RegisterEventHandler(
+            OnProcessExit(target_action=spawn, on_exit=open_chase_gui),
+            condition=IfCondition(LaunchConfiguration('start_chase_gui'))),
         rsp, spawn, bridge,
     ])

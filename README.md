@@ -28,6 +28,9 @@ ros2 launch tracked_robot_description display.launch.py
 
 # Full simulation (search & rescue tunnel)
 ros2 launch tracked_robot_bringup simulation_bringup.launch.py
+# Gazebo follows the rover by default. Press Esc in the viewport to release it.
+# Start with a free camera
+ros2 launch tracked_robot_bringup simulation_bringup.launch.py chase_camera:=false
 # other worlds / options
 ros2 launch tracked_robot_bringup simulation_bringup.launch.py world:=test_environment
 ros2 launch tracked_robot_bringup simulation_bringup.launch.py world:=empty rviz:=false headless:=true
@@ -37,6 +40,8 @@ ros2 run teleop_twist_keyboard teleop_twist_keyboard
 # Emergency stop
 ros2 service call /emergency_stop std_srvs/srv/SetBool "{data: true}"
 ```
+Drive from the Gazebo viewport with the arrow keys and Space. [Keyboard setup and troubleshooting cheat sheet](docs/simulation/keyboard_driving.md)
+
 Gas: `ros2 topic echo /gas/hazard_zone`, `/gas/co_ppm`, `/gas/ch4_ppm`, `/gas/h2s_ppm`.
 
 ## 4. Packages
