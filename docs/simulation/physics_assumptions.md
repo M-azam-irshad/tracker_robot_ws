@@ -1,12 +1,15 @@
 # Physics assumptions
 * Engine gz-sim DART, step 3 ms, RTF 1.
 * Total mass 25 kg (given): chassis 13 + per side 2 rollers (0.9) + sprocket (1.2) + belt/plate (2.5) + sensors ~1.
-* Motor: 10 N*m stall per side (assumed at the sprocket). Pull = T / 11.2 cm = 89 N per side; shared over the 2 rollers
-  -> 3.77 N*m effort limit per roller joint (`roller_effort` in robot_properties.xacro). Max thrust ~179 N (36 deg, traction-limited).
-* Rollers mu = 1.0 (rolling) / 0.5 (lateral, `mu_lateral`); ramps + skid mu = 0.05 so rocks slide up the belt slope.
-* Tracks are NOT simulated link-by-link. Traction = 2 powered rollers per side; the sloped belt runs (42.6 deg) are passive ramps.
-* Obstacle limit of this geometry: ~ roller radius (8.5 cm). Rocks in the world are <= 8 cm; taller obstacles act as walls.
-  Real belts grip better over edges, so the sim is slightly pessimistic.
+* The reported motor rating is 10 N·m per side. Its continuous/stall basis, shaft location and external drive ratio are unmeasured. The default is a simulation scenario with a 2:1 final reduction and 90% efficiency, giving 18 N·m per sprocket. Use 1:1 and unity efficiency to compare the reported shaft rating directly. For a known final drive, sprocket torque is motor output torque × reduction × efficiency. Do not count a built-in gearbox twice.
+* Using 0.112 m effective radius, 18 N·m gives 161 N available per side before contact losses. At 0.6 m/s this reduction requires approximately 102 rpm at the rated shaft. Verify torque at operating speed on the motor curve. Rock contact exerts force in newtons. This approximation uses the outer rolling radius until a sprocket pitch radius is measured.
+* Five overlapping 0.0845 m radius contact cylinders per side approximate the moving underside of the belt. Only the two physical end rollers have wheel visuals. The simulation splits their original aggregate mass and damping across the five contacts. The fixed underside skid sits 12 mm above flat ground, behind the driven envelope. The inclined upper runs remain passive.
+* The five roller effort limits initially split the available torque equally. Each physics step, BeltTorqueBudget gives a larger fraction to rollers falling behind the commanded speed. Their summed limit is 13.58 N·m at the smaller roller radius, equivalent to 18 N·m at the sprocket. This approximates coupling between contacts without simulating individual track links.
+* The configured friction directions follow the cylinder axle (lateral) and the orthogonal contact tangent (rolling). The coefficients of 0.5 and 1.0 are estimates. Loose material, belt deformation and individual lug engagement need separate validation.
+* The inset lid fits inside the chassis rim. Its top is flush with the LiDAR mast and camera post origins. The chassis mass estimate and solid-box collision already cover this envelope.
 * Turning: `wheel_separation_multiplier` 1.3 (tracked skid-steer). Calibrate: command a 360 deg turn, compare odom.
 
-* Tread lugs are visual-only (no collision, no mass); they never affect physics.
+* The lugs are visual. Continuous rolling contact approximates belt motion across the lower run.
+* In the test_environment rubble field, four of every five fragments are loose rigid bodies, with box inertia and a nominal concrete density of 2400 kg/m³. Loose pieces start with their lowest corner at ground level. The other fifth stay partially embedded. Large slabs, ramps, and walls stay fixed. The split is a scenario choice.
+
+The rescue tunnel represents settled rubble with four irregular pile zones. Each zone mixes small movable fragments with larger embedded chunks. The fragment sizes are seeded but varied, so the scene is reproducible while still containing easy-to-push rocks and structural obstacles. The drive command cap of 0.6 m/s is an estimate pending loaded sprocket RPM or a timed-distance test.

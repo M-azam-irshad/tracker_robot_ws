@@ -24,7 +24,7 @@ ros2 launch tracked_robot_description display.launch.py
 
 ## Modelling approach
 The real track is a raised-sprocket triangle (sprocket 18.8 cm above ground, two 8.45 cm rollers on the ground).
-Per side: 2 powered rollers (traction), 1 spinning visual sprocket, and a belt link carrying the STEP-derived visual
+Per side: 2 visible end rollers and 3 simulation-only contacts representing the moving lower belt, 1 spinning visual sprocket, and a belt link carrying the STEP-derived visual
 mesh plus passive ramp/skid collisions. See `docs/diagrams/track_collision_profile.png`.
 
 ## Replacing primitives with the real CAD

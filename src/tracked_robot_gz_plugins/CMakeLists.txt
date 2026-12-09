@@ -14,6 +14,12 @@ target_link_libraries(TrackAnimator PRIVATE
   gz-plugin${GZ_PLUGIN_VER}::gz-plugin${GZ_PLUGIN_VER}
   gz-sim${GZ_SIM_VER}::gz-sim${GZ_SIM_VER})
 
-install(TARGETS TrackAnimator DESTINATION lib)
+add_library(BeltTorqueBudget SHARED src/BeltTorqueBudget.cc)
+target_compile_features(BeltTorqueBudget PRIVATE cxx_std_17)
+target_link_libraries(BeltTorqueBudget PRIVATE
+  gz-plugin${GZ_PLUGIN_VER}::gz-plugin${GZ_PLUGIN_VER}
+  gz-sim${GZ_SIM_VER}::gz-sim${GZ_SIM_VER})
+
+install(TARGETS BeltTorqueBudget TrackAnimator DESTINATION lib)
 
 ament_package()

@@ -29,7 +29,7 @@
   <xacro:property name="ramp_pitch"     value="0.7438"/>     <!-- 42.6 deg (rear = -pitch) -->
   <xacro:property name="ramp_thickness" value="0.012"/>
   <xacro:property name="skid_thickness" value="0.012"/>
-  <xacro:property name="skid_clearance" value="0.004"/>      <!-- bottom run floats 4 mm above ground: rollers carry flat-ground load, skid takes over on bumps -->
+  <xacro:property name="skid_clearance" value="0.012"/>      <!-- inside the envelope of the driven belt contact cylinders -->
 
   <xacro:property name="plate_y_off"      value="0.0665"/>  <!-- track-frame plate sits this far inboard of the track centre-line -->
   <xacro:property name="shaft_radius"     value="0.0095"/>  <!-- [T] internal shaft 1.9 cm -->
@@ -40,9 +40,13 @@
   <xacro:property name="belt_mass"      value="2.5"/>        <!-- rubber track + side plate per side -->
 
   <!-- ===== Drive ===== -->
-  <xacro:property name="motor_stall_torque" value="150.0"/>   <!-- [given] N*m per side, at the sprocket (ASSUMED) -->
-  <!-- Track pull = T / sprocket_radius. Share it over the 2 ground-contact rollers: -->
-  <xacro:property name="roller_effort"  value="${motor_stall_torque * roller_radius / (2.0 * sprocket_radius)}"/>
+  <!-- Reported motor rating. Treat as available at the rated shaft. Rated vs stall and the real final drive are unknown. -->
+  <xacro:property name="motor_torque" value="10.0"/>
+  <xacro:property name="final_drive_ratio" value="2.0"/>  <!-- [E] simulation scenario: motor output turns per sprocket turn -->
+  <xacro:property name="drive_efficiency" value="0.9"/>  <!-- [E] final-drive mechanical efficiency -->
+  <xacro:property name="sprocket_torque" value="${motor_torque * final_drive_ratio * drive_efficiency}"/>
+  <xacro:property name="contacts_per_side" value="5"/>
+  <xacro:property name="roller_effort" value="${sprocket_torque * roller_radius / (contacts_per_side * sprocket_radius)}"/>
 
   <!-- ===== Ground contact tuning (skid-steer) ===== -->
   <xacro:property name="mu_longitudinal"  value="1.0"/>

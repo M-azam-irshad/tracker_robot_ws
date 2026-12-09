@@ -5,10 +5,16 @@ diff_drive_controller:
       - left_sprocket_wheel_joint
       - left_front_roller_wheel_joint
       - left_rear_roller_wheel_joint
+      - left_forward_belt_wheel_joint
+      - left_middle_belt_wheel_joint
+      - left_aft_belt_wheel_joint
     right_wheel_names:
       - right_sprocket_wheel_joint
       - right_front_roller_wheel_joint
       - right_rear_roller_wheel_joint
+      - right_forward_belt_wheel_joint
+      - right_middle_belt_wheel_joint
+      - right_aft_belt_wheel_joint
 
     wheel_separation: 0.47             # = 2 * track_y_offset (track mid-to-mid, measured)
     wheel_radius: 0.0845               # roller rolling radius at the ground (robot_properties.xacro)

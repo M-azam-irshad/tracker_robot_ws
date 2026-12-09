@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <!-- ros2_control interface for Gazebo Harmonic (gz_ros2_control).
-     6 velocity-controlled joints (2 rollers + sprocket per side), consumed by diff_drive_controller (skid-steer). -->
+     Velocity-controlled belt contacts and visual sprockets, consumed by diff_drive_controller (skid-steer). -->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
   <xacro:macro name="wheel_interface" params="joint">
@@ -24,6 +24,12 @@
     <xacro:wheel_interface joint="right_sprocket_wheel_joint"/>
     <xacro:wheel_interface joint="right_front_roller_wheel_joint"/>
     <xacro:wheel_interface joint="right_rear_roller_wheel_joint"/>
+    <xacro:wheel_interface joint="left_forward_belt_wheel_joint"/>
+    <xacro:wheel_interface joint="left_middle_belt_wheel_joint"/>
+    <xacro:wheel_interface joint="left_aft_belt_wheel_joint"/>
+    <xacro:wheel_interface joint="right_forward_belt_wheel_joint"/>
+    <xacro:wheel_interface joint="right_middle_belt_wheel_joint"/>
+    <xacro:wheel_interface joint="right_aft_belt_wheel_joint"/>
   </ros2_control>
 
   <gazebo>

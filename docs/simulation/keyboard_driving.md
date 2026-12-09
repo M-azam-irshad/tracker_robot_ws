@@ -12,18 +12,20 @@ Click the Gazebo 3D scene to give it keyboard focus and make sure the simulation
 
 | Key | Qt key code | Forward speed (m/s) | Yaw rate (rad/s) |
 |---|---:|---:|---:|
-| Up | 16777235 | 0.30 | 0 |
-| Down | 16777237 | -0.30 | 0 |
+| Up | 16777235 | 0.60 | 0 |
+| Down | 16777237 | -0.60 | 0 |
 | Left | 16777234 | 0 | 0.70 |
 | Right | 16777236 | 0 | -0.70 |
 | Space | 32 | 0 | 0 |
 
-Each keypress sends a complete command. Left and Right turn in place. Holding a key relies on desktop keyboard repeat. Releasing the key stops the repeats. The manual command expires after 0.5 seconds of simulation time. With no fresh navigation command, the drive controller ramps toward zero. Space explicitly requests zero through the same acceleration limiter.
+Each keypress sends a complete command. Left and Right turn in place. The table gives rescue-tunnel speeds. The empty and test worlds use 0.30 m/s for forward and reverse.
+
+Holding a key relies on desktop keyboard repeat. Releasing the key stops the repeats. The manual command expires after 0.5 seconds of simulation time. With no fresh navigation command, the drive controller ramps toward zero. Space explicitly requests zero through the same acceleration limiter.
 
 ## Trace one Up press
 
 1. **Input.** Gazebo's Key Publisher emits the integer 16777235 on Gazebo Transport topic `/keyboard/keypress`.
-2. **Mapping.** A TriggeredPublisher system in the world SDF matches that integer and publishes a Gazebo Twist on `/cmd_vel`. Its forward component is 0.30 m/s and its yaw rate is zero.
+2. **Mapping.** A TriggeredPublisher system in the world SDF matches that integer and publishes a Gazebo Twist on `/cmd_vel`. Its forward component in the tunnel is 0.60 m/s and its yaw rate is zero.
 3. **Transport.** The parameter bridge reads `src/tracked_robot_gazebo/config/bridge.yaml` on launch. Its one-way command entry translates the Gazebo Twist into a ROS `geometry_msgs/msg/Twist` on ROS topic `/cmd_vel`. Gazebo and ROS each have their own topic graph.
 4. **Drive policy.** The ROS `track_drive_controller` selects fresh manual input ahead of navigation, checks the emergency stop, limits acceleration and speed, and sends a timestamped Twist to `/diff_drive_controller/cmd_vel`.
 5. **Actuation and feedback.** The differential drive controller converts forward and yaw velocities into wheel velocities for the two sides. Gazebo simulates wheel contact and chassis motion. Wheel odometry estimates movement from the joints. The model's world pose measures how far the chassis actually travelled, including slip.

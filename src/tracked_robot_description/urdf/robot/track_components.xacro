@@ -1,28 +1,32 @@
 <?xml version="1.0"?>
 <!-- Real track = triangle: raised drive sprocket on top + front & rear rollers on the ground.
      SIMULATION MODEL (stable in Gazebo):
-       * 2 powered rollers per side carry the ground contact + traction  (collision cylinders, r = 8.45 cm)
+       * 2 end rollers + 3 simulation-only belt contacts per side carry the ground contact + traction  (collision cylinders, r = 8.45 cm)
        * 1 sprocket per side: visual only, spins in sync (no collision)
        * belt link: visual track mesh + passive low-friction collisions
            - sloped front/rear runs (42.6 deg)  -> robot rides up over obstacles
-           - bottom run skid (floats 4 mm)      -> bridges small gaps / stops the belly sagging
+           - bottom run skid (floats 12 mm)      -> bridges small gaps / stops the belly sagging
            - sprocket cap cylinder
      Positive rotation about +Y drives the robot FORWARD. -->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-  <xacro:macro name="roller" params="prefix name x y">
+  <xacro:macro name="roller" params="prefix name x y visible:=true">
+    <xacro:property name="contact_share" value="${2.0 / contacts_per_side if sim_contacts else 1.0}"/>
     <link name="${prefix}_${name}_wheel">
-      <visual>
-        <geometry><mesh filename="package://tracked_robot_description/meshes/visual/wheels/roller.stl"/></geometry>
-        <material name="dark_grey"/>
-      </visual>
+      <xacro:if value="${visible}">
+        <visual>
+          <geometry><mesh filename="package://tracked_robot_description/meshes/visual/wheels/roller.stl"/></geometry>
+          <material name="dark_grey"/>
+        </visual>
+      </xacro:if>
       <collision>
         <origin rpy="${pi/2} 0 0"/>
         <geometry><cylinder radius="${roller_radius}" length="${roller_col_width}"/></geometry>
       </collision>
+      <xacro:property name="contact_mass" value="${roller_mass * contact_share}"/>
       <inertial>
-        <mass value="${roller_mass}"/>
-        <xacro:y_cylinder_inertia m="${roller_mass}" r="${roller_radius}" h="${roller_col_width}"/>
+        <mass value="${contact_mass}"/>
+        <xacro:y_cylinder_inertia m="${contact_mass}" r="${roller_radius}" h="${roller_col_width}"/>
       </inertial>
     </link>
     <joint name="${prefix}_${name}_wheel_joint" type="continuous">
@@ -30,13 +34,14 @@
       <child link="${prefix}_${name}_wheel"/>
       <origin xyz="${x} ${y} ${roller_z}" rpy="0 0 0"/>
       <axis xyz="0 1 0"/>
-      <limit effort="${roller_effort}" velocity="30"/>
-      <dynamics damping="${wheel_damping}" friction="0.0"/>
+      <limit effort="${roller_effort if sim_contacts else sprocket_torque * roller_radius / (2*sprocket_radius)}" velocity="30"/>
+      <dynamics damping="${wheel_damping * contact_share}" friction="0.0"/>
     </joint>
     <gazebo reference="${prefix}_${name}_wheel">
-      <mu1>${mu_longitudinal}</mu1>
-      <mu2>${mu_lateral}</mu2>
-      <fdir1>1 0 0</fdir1>
+      <!-- Collision-local Z is the cylinder axle and stays lateral as the wheel spins. -->
+      <mu1>${mu_lateral}</mu1>
+      <mu2>${mu_longitudinal}</mu2>
+      <fdir1>0 0 1</fdir1>
       <kp>1000000.0</kp>
       <kd>100.0</kd>
     </gazebo>
@@ -130,6 +135,23 @@
 
   <!-- One complete track -->
   <xacro:macro name="track_side" params="prefix y">
+    <xacro:property name="sim_contacts" value="$(arg use_sim)"/>
+    <xacro:if value="${sim_contacts}">
+      <gazebo>
+        <plugin filename="BeltTorqueBudget" name="tracked_robot::BeltTorqueBudget">
+          <total_roller_effort>${roller_effort * contacts_per_side}</total_roller_effort>
+          <joint>${prefix}_front_roller_wheel_joint</joint>
+          <joint>${prefix}_forward_belt_wheel_joint</joint>
+          <joint>${prefix}_middle_belt_wheel_joint</joint>
+          <joint>${prefix}_aft_belt_wheel_joint</joint>
+          <joint>${prefix}_rear_roller_wheel_joint</joint>
+        </plugin>
+      </gazebo>
+      <!-- Collision proxies for the moving lower belt. No extra physical wheels. -->
+      <xacro:roller prefix="${prefix}" name="forward_belt" x="${roller_x/2}" y="${y}" visible="false"/>
+      <xacro:roller prefix="${prefix}" name="middle_belt" x="0" y="${y}" visible="false"/>
+      <xacro:roller prefix="${prefix}" name="aft_belt" x="${-roller_x/2}" y="${y}" visible="false"/>
+    </xacro:if>
     <xacro:track_belt prefix="${prefix}" y="${y}"/>
     <xacro:sprocket   prefix="${prefix}" y="${y}"/>
     <xacro:roller prefix="${prefix}" name="front_roller" x="${roller_x}"  y="${y}"/>

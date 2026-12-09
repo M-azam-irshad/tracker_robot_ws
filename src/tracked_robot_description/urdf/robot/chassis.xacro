@@ -29,7 +29,7 @@
     </visual>
   </xacro:macro>
 
-  <!-- Open sheet-metal chassis (origin = geometric centre). Collision is ONE solid box. -->
+  <!-- Sheet-metal chassis with inset lid (origin = geometric centre). Collision is ONE solid box. -->
   <link name="base_link">
     <visual> <!-- floor -->
       <origin xyz="0 0 ${-chassis_height/2 + wall/2}"/>
@@ -54,6 +54,13 @@
     <visual> <!-- right wall -->
       <origin xyz="0 ${-chassis_width/2 + wall/2} 0"/>
       <geometry><box size="${chassis_length} ${wall} ${chassis_height}"/></geometry>
+      <material name="camo_green"/>
+    </visual>
+
+    <!-- Inset sensor deck, flush with the mount origins and chassis collision box. -->
+    <visual name="sensor_deck">
+      <origin xyz="0 0 ${chassis_top_z - wall/2}"/>
+      <geometry><box size="${chassis_length - 2*wall} ${chassis_width - 2*wall} ${wall}"/></geometry>
       <material name="camo_green"/>
     </visual>
 
